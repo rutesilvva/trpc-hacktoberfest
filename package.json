@@ -1,5 +1,5 @@
 {
-  "name": "examples-trpc-next-prisma-starter",
+  "name": "twitter-clone",
   "private": true,
   "scripts": {
     "generate": "prisma generate",
@@ -18,7 +18,6 @@
     "migrate-dev": "prisma migrate dev",
     "migrate": "prisma migrate deploy",
     "test-unit": "vitest",
-    "test-e2e": "playwright test",
     "test-start": "run-s test-unit test-e2e",
     "postinstall": "pnpm generate",
     "typecheck": "tsc --noEmit"
@@ -59,7 +58,6 @@
     "postcss": "^8.4.39",
     "prettier": "^3.3.3",
     "prisma": "^6.7.0",
-    "start-server-and-test": "^1.12.0",
     "tailwindcss": "^3.4.6",
     "tsx": "^4.19.3",
     "typescript": "^5.9.2",
@@ -69,6 +67,5 @@
   },
   "publishConfig": {
     "access": "restricted"
-  },
-  "version": "11.6.0"
+  }
 }
