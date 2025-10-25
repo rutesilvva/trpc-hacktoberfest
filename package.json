@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^6.34.0",
-    "@prisma/client": "^6.7.0",
+    "@prisma/client": "6.18.0",
     "@tanstack/react-query": "^5.80.3",
     "@trpc/client": "npm:@trpc/client",
     "@trpc/next": "npm:@trpc/next",

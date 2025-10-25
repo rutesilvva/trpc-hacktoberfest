@@ -2,7 +2,7 @@
  *
  * This is an example router, you can delete this file and then update `../pages/api/trpc/[trpc].tsx`
  */
-import { router, publicProcedure } from '../trpc';
+import { router, publicProcedure, protectedProcedure } from '../trpc';
 import type { Prisma } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
@@ -19,6 +19,21 @@ const defaultPostSelect = {
   text: true,
   createdAt: true,
   updatedAt: true,
+  userId: true,
+  author: {
+    select: {
+      id: true,
+      username: true,
+      name: true,
+      imageUrl: true,
+    },
+  },
+  _count: {
+    select: {
+      likes: true,
+      comments: true,
+    },
+  },
 } satisfies Prisma.PostSelect;
 
 export const postRouter = router({
@@ -86,7 +101,7 @@ export const postRouter = router({
       }
       return post;
     }),
-  add: publicProcedure
+  add: protectedProcedure
     .input(
       z.object({
         id: z.string().uuid().optional(),
@@ -94,9 +109,12 @@ export const postRouter = router({
         text: z.string().min(1),
       }),
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       const post = await prisma.post.create({
-        data: input,
+        data: {
+          ...input,
+          userId: ctx.userId,
+        },
         select: defaultPostSelect,
       });
       return post;

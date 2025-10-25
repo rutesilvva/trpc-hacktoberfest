@@ -7,7 +7,7 @@ import type { AppRouter } from './_app';
 import { createCaller } from './_app';
 
 test('add and get post', async () => {
-  const ctx = await createContextInner({});
+  const ctx = await createContextInner({ userId: 'test-user-id' });
   const caller = createCaller(ctx);
 
   const input: inferProcedureInput<AppRouter['post']['add']> = {

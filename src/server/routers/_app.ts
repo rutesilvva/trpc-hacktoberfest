@@ -3,11 +3,17 @@
  */
 import { createCallerFactory, publicProcedure, router } from '../trpc';
 import { postRouter } from './post';
+import { userRouter } from './user';
+import { likeRouter } from './like';
+import { commentRouter } from './comment';
 
 export const appRouter = router({
   healthcheck: publicProcedure.query(() => 'yay!'),
 
   post: postRouter,
+  user: userRouter,
+  like: likeRouter,
+  comment: commentRouter,
 });
 
 export const createCaller = createCallerFactory(appRouter);
