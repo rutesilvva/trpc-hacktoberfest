@@ -14,9 +14,9 @@ function PostItem(props: { post: PostByIdOutput }) {
   const { post } = props;
   const { isSignedIn } = useUser();
   const utils = trpc.useUtils();
-  const [commentText, setCommentText] = useState('');
+  const [replyText, setReplyText] = useState('');
 
-  const commentsQuery = trpc.comment.list.useQuery({ postId: post.id });
+  const repliesQuery = trpc.reply.list.useQuery({ postId: post.id });
   const likeStatusQuery = trpc.like.byPost.useQuery(
     { postId: post.id },
     { enabled: isSignedIn },
@@ -29,11 +29,11 @@ function PostItem(props: { post: PostByIdOutput }) {
     },
   });
 
-  const addComment = trpc.comment.add.useMutation({
+  const addReply = trpc.reply.add.useMutation({
     async onSuccess() {
-      await utils.comment.list.invalidate();
+      await utils.reply.list.invalidate();
       await utils.post.byId.invalidate();
-      setCommentText('');
+      setReplyText('');
     },
   });
 
@@ -83,9 +83,6 @@ function PostItem(props: { post: PostByIdOutput }) {
           </div>
 
           <div className="mt-4">
-            {post.title && (
-              <h1 className="text-2xl font-bold text-white">{post.title}</h1>
-            )}
             <p className="mt-3 text-lg text-gray-300">{post.text}</p>
           </div>
 
@@ -104,56 +101,56 @@ function PostItem(props: { post: PostByIdOutput }) {
             </button>
             <div className="flex items-center gap-2 text-gray-400">
               <span className="text-xl">💬</span>
-              <span>{post._count.comments}</span>
+              <span>{post._count.replies}</span>
             </div>
           </div>
         </article>
 
         <div className="mt-6">
-          <h2 className="mb-4 text-xl font-semibold text-white">Comments</h2>
+          <h2 className="mb-4 text-xl font-semibold text-white">Replies</h2>
 
           {isSignedIn && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (commentText.trim()) {
-                  addComment.mutate({ postId: post.id, text: commentText });
+                if (replyText.trim()) {
+                  addReply.mutate({ postId: post.id, text: replyText });
                 }
               }}
               className="mb-6 rounded-lg border border-gray-700 bg-gray-800 p-4"
             >
               <textarea
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
                 className="w-full resize-none rounded-lg border border-gray-600 bg-gray-900 px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                placeholder="Write a comment..."
+                placeholder="Write a reply..."
                 rows={3}
-                disabled={addComment.isPending}
+                disabled={addReply.isPending}
               />
               <div className="mt-2 flex justify-end">
                 <button
                   type="submit"
-                  disabled={!commentText.trim() || addComment.isPending}
+                  disabled={!replyText.trim() || addReply.isPending}
                   className="rounded-full bg-blue-500 px-6 py-2 font-semibold text-white hover:bg-blue-600 disabled:bg-gray-600"
                 >
-                  {addComment.isPending ? 'Posting...' : 'Comment'}
+                  {addReply.isPending ? 'Posting...' : 'Reply'}
                 </button>
               </div>
             </form>
           )}
 
           <div className="space-y-4">
-            {commentsQuery.data?.map((comment) => (
+            {repliesQuery.data?.map((reply) => (
               <div
-                key={comment.id}
+                key={reply.id}
                 className="rounded-lg border border-gray-700 bg-gray-800 p-4"
               >
                 <div className="flex gap-3">
                   <div className="flex-shrink-0">
-                    {comment.user?.imageUrl ? (
+                    {reply.user?.imageUrl ? (
                       <img
-                        src={comment.user.imageUrl}
-                        alt={comment.user.name || 'User'}
+                        src={reply.user.imageUrl}
+                        alt={reply.user.name || 'User'}
                         className="h-10 w-10 rounded-full"
                       />
                     ) : (
@@ -163,33 +160,33 @@ function PostItem(props: { post: PostByIdOutput }) {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-white">
-                        {comment.user?.name || 'Unknown'}
+                        {reply.user?.name || 'Unknown'}
                       </span>
-                      {comment.user?.username && (
+                      {reply.user?.username && (
                         <span className="text-sm text-gray-400">
-                          @{comment.user.username}
+                          @{reply.user.username}
                         </span>
                       )}
                       <span className="text-sm text-gray-500">·</span>
                       <span className="text-sm text-gray-500">
-                        {comment.createdAt.toLocaleDateString()}
+                        {reply.createdAt.toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="mt-1 text-gray-300">{comment.text}</p>
+                    <p className="mt-1 text-gray-300">{reply.text}</p>
                   </div>
                 </div>
               </div>
             ))}
 
-            {commentsQuery.status === 'pending' && (
+            {repliesQuery.status === 'pending' && (
               <div className="text-center text-gray-400">
-                Loading comments...
+                Loading replies...
               </div>
             )}
 
-            {commentsQuery.data?.length === 0 && (
+            {repliesQuery.data?.length === 0 && (
               <div className="text-center text-gray-500">
-                No comments yet. Be the first to comment!
+                No replies yet. Be the first to reply!
               </div>
             )}
           </div>

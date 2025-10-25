@@ -15,11 +15,9 @@ import { prisma } from '~/server/prisma';
  */
 const defaultPostSelect = {
   id: true,
-  title: true,
   text: true,
   createdAt: true,
   updatedAt: true,
-  userId: true,
   author: {
     select: {
       id: true,
@@ -31,7 +29,7 @@ const defaultPostSelect = {
   _count: {
     select: {
       likes: true,
-      comments: true,
+      replies: true,
     },
   },
 } satisfies Prisma.PostSelect;
@@ -105,7 +103,6 @@ export const postRouter = router({
     .input(
       z.object({
         id: z.string().uuid().optional(),
-        title: z.string().min(1).max(32).optional(),
         text: z.string().min(1),
       }),
     )

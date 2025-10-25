@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '~/server/prisma';
 import type { Prisma } from '@prisma/client';
 
-const defaultCommentSelect = {
+const defaultReplySelect = {
   id: true,
   text: true,
   createdAt: true,
@@ -18,18 +18,18 @@ const defaultCommentSelect = {
       imageUrl: true,
     },
   },
-} satisfies Prisma.CommentSelect;
+} satisfies Prisma.ReplySelect;
 
-export const commentRouter = router({
+export const replyRouter = router({
   list: publicProcedure
     .input(z.object({ postId: z.string() }))
     .query(async ({ input }) => {
-      const comments = await prisma.comment.findMany({
+      const replies = await prisma.reply.findMany({
         where: { postId: input.postId },
-        select: defaultCommentSelect,
+        select: defaultReplySelect,
         orderBy: { createdAt: 'asc' },
       });
-      return comments;
+      return replies;
     }),
 
   add: protectedProcedure
@@ -40,33 +40,33 @@ export const commentRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const comment = await prisma.comment.create({
+      const reply = await prisma.reply.create({
         data: {
           text: input.text,
           postId: input.postId,
           userId: ctx.userId,
         },
-        select: defaultCommentSelect,
+        select: defaultReplySelect,
       });
-      return comment;
+      return reply;
     }),
 
   delete: protectedProcedure
     .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
-      const comment = await prisma.comment.findUnique({
+      const reply = await prisma.reply.findUnique({
         where: { id: input.id },
       });
 
-      if (!comment) {
-        throw new Error('Comment not found');
+      if (!reply) {
+        throw new Error('Reply not found');
       }
 
-      if (comment.userId !== ctx.userId) {
+      if (reply.userId !== ctx.userId) {
         throw new Error('Unauthorized');
       }
 
-      await prisma.comment.delete({
+      await prisma.reply.delete({
         where: { id: input.id },
       });
 

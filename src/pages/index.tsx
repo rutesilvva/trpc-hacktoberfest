@@ -99,7 +99,6 @@ const IndexPage: NextPageWithLayout = () => {
                 const values = Object.fromEntries(new FormData($form));
                 type Input = inferProcedureInput<AppRouter['post']['add']>;
                 const input: Input = {
-                  title: values.title ? (values.title as string) : undefined,
                   text: values.text as string,
                 };
                 try {
@@ -111,13 +110,6 @@ const IndexPage: NextPageWithLayout = () => {
               }}
             >
               <div className="flex flex-col gap-3">
-                <input
-                  className="rounded-lg border border-gray-600 bg-gray-900 px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                  name="title"
-                  type="text"
-                  placeholder="Title (optional)"
-                  disabled={addPost.isPending}
-                />
                 <textarea
                   className="resize-none rounded-lg border border-gray-600 bg-gray-900 px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                   name="text"
@@ -177,11 +169,6 @@ const IndexPage: NextPageWithLayout = () => {
                         )}
                       </div>
                       <Link href={`/post/${post.id}`}>
-                        {post.title && (
-                          <h3 className="mt-1 text-lg font-semibold text-white hover:underline">
-                            {post.title}
-                          </h3>
-                        )}
                         <p className="mt-1 text-gray-300">{post.text}</p>
                       </Link>
                       <div className="mt-3 flex gap-6 text-sm">
@@ -198,8 +185,8 @@ const IndexPage: NextPageWithLayout = () => {
                           <span>{post._count.likes}</span>
                         </button>
                         <span className="text-gray-400">
-                          {post._count.comments}{' '}
-                          {post._count.comments === 1 ? 'comment' : 'comments'}
+                          {post._count.replies}{' '}
+                          {post._count.replies === 1 ? 'reply' : 'replies'}
                         </span>
                       </div>
                     </div>

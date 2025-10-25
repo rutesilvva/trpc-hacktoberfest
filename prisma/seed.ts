@@ -28,7 +28,6 @@ async function main() {
     },
     create: {
       id: firstPostId,
-      title: 'First Post',
       text: 'This is an example post generated from `prisma/seed.ts`',
       userId: systemUser.id,
     },

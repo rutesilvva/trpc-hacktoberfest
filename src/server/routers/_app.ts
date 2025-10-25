@@ -5,7 +5,7 @@ import { createCallerFactory, publicProcedure, router } from '../trpc';
 import { postRouter } from './post';
 import { userRouter } from './user';
 import { likeRouter } from './like';
-import { commentRouter } from './comment';
+import { replyRouter } from './reply';
 
 export const appRouter = router({
   healthcheck: publicProcedure.query(() => 'yay!'),
@@ -13,7 +13,7 @@ export const appRouter = router({
   post: postRouter,
   user: userRouter,
   like: likeRouter,
-  comment: commentRouter,
+  reply: replyRouter,
 });
 
 export const createCaller = createCallerFactory(appRouter);
