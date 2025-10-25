@@ -2,13 +2,14 @@ import { trpc } from '../utils/trpc';
 import type { NextPageWithLayout } from './_app';
 import type { inferProcedureInput } from '@trpc/server';
 import Link from 'next/link';
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import type { AppRouter } from '~/server/routers/_app';
 import { UserButton, useUser } from '@clerk/nextjs';
 
 const IndexPage: NextPageWithLayout = () => {
   const { user, isSignedIn } = useUser();
   const utils = trpc.useUtils();
+  const hasSynced = useRef(false);
 
   const postsQuery = trpc.post.list.useInfiniteQuery(
     {
@@ -30,11 +31,11 @@ const IndexPage: NextPageWithLayout = () => {
   const syncUser = trpc.user.sync.useMutation();
 
   useEffect(() => {
-    if (isSignedIn && !syncUser.data) {
+    if (isSignedIn && !hasSynced.current) {
+      hasSynced.current = true;
       syncUser.mutate();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSignedIn]);
+  }, [isSignedIn, syncUser]);
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-900">
