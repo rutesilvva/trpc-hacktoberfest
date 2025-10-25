@@ -105,7 +105,7 @@ export const postRouter = router({
     .input(
       z.object({
         id: z.string().uuid().optional(),
-        title: z.string().min(1).max(32),
+        title: z.string().min(1).max(32).optional(),
         text: z.string().min(1),
       }),
     )

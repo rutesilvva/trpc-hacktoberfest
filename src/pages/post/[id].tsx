@@ -83,7 +83,9 @@ function PostItem(props: { post: PostByIdOutput }) {
           </div>
 
           <div className="mt-4">
-            <h1 className="text-2xl font-bold text-white">{post.title}</h1>
+            {post.title && (
+              <h1 className="text-2xl font-bold text-white">{post.title}</h1>
+            )}
             <p className="mt-3 text-lg text-gray-300">{post.text}</p>
           </div>
 

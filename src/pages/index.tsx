@@ -2,7 +2,7 @@ import { trpc } from '../utils/trpc';
 import type { NextPageWithLayout } from './_app';
 import type { inferProcedureInput } from '@trpc/server';
 import Link from 'next/link';
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useMemo } from 'react';
 import type { AppRouter } from '~/server/routers/_app';
 import { UserButton, useUser } from '@clerk/nextjs';
 
@@ -22,9 +22,28 @@ const IndexPage: NextPageWithLayout = () => {
     },
   );
 
+  const allPostIds = useMemo(() => {
+    return (
+      postsQuery.data?.pages.flatMap((page) => page.items.map((p) => p.id)) ??
+      []
+    );
+  }, [postsQuery.data]);
+
+  const likeStatusQuery = trpc.like.byPosts.useQuery(
+    { postIds: allPostIds },
+    { enabled: isSignedIn && allPostIds.length > 0 },
+  );
+
   const addPost = trpc.post.add.useMutation({
     async onSuccess() {
       await utils.post.list.invalidate();
+    },
+  });
+
+  const toggleLike = trpc.like.toggle.useMutation({
+    async onSuccess() {
+      await utils.post.list.invalidate();
+      await utils.like.byPosts.invalidate();
     },
   });
 
@@ -80,7 +99,7 @@ const IndexPage: NextPageWithLayout = () => {
                 const values = Object.fromEntries(new FormData($form));
                 type Input = inferProcedureInput<AppRouter['post']['add']>;
                 const input: Input = {
-                  title: values.title as string,
+                  title: values.title ? (values.title as string) : undefined,
                   text: values.text as string,
                 };
                 try {
@@ -96,9 +115,8 @@ const IndexPage: NextPageWithLayout = () => {
                   className="rounded-lg border border-gray-600 bg-gray-900 px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                   name="title"
                   type="text"
-                  placeholder="Title"
+                  placeholder="Title (optional)"
                   disabled={addPost.isPending}
-                  required
                 />
                 <textarea
                   className="resize-none rounded-lg border border-gray-600 bg-gray-900 px-4 py-2 text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
@@ -159,17 +177,27 @@ const IndexPage: NextPageWithLayout = () => {
                         )}
                       </div>
                       <Link href={`/post/${post.id}`}>
-                        <h3 className="mt-1 text-lg font-semibold text-white hover:underline">
-                          {post.title}
-                        </h3>
+                        {post.title && (
+                          <h3 className="mt-1 text-lg font-semibold text-white hover:underline">
+                            {post.title}
+                          </h3>
+                        )}
                         <p className="mt-1 text-gray-300">{post.text}</p>
                       </Link>
-                      <div className="mt-3 flex gap-6 text-sm text-gray-400">
-                        <span>
-                          {post._count.likes}{' '}
-                          {post._count.likes === 1 ? 'like' : 'likes'}
-                        </span>
-                        <span>
+                      <div className="mt-3 flex gap-6 text-sm">
+                        <button
+                          onClick={() =>
+                            isSignedIn && toggleLike.mutate({ postId: post.id })
+                          }
+                          disabled={!isSignedIn || toggleLike.isPending}
+                          className="flex items-center gap-1 text-gray-400 hover:text-red-500 disabled:cursor-not-allowed"
+                        >
+                          <span>
+                            {likeStatusQuery.data?.[post.id] ? '❤️' : '🤍'}
+                          </span>
+                          <span>{post._count.likes}</span>
+                        </button>
+                        <span className="text-gray-400">
                           {post._count.comments}{' '}
                           {post._count.comments === 1 ? 'comment' : 'comments'}
                         </span>
